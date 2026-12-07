@@ -2,53 +2,67 @@
 
 > 🇬🇧 [Read in English](README.md)
 
-**Port nativo para Windows**, no oficial y experimental, de *Disney's Donald Duck: Quack Attack* (PlayStation, versión europea, serie `SLES-03099`), hecho con el framework de recompilación estática [psxrecomp](https://github.com/mstan/psxrecomp).
+**Port nativo para Windows**, no oficial y experimental, de *Disney's Donald Duck: Quack Attack* (PlayStation, serie `SLES-03099`), hecho con el framework de recompilación estática [psxrecomp](https://github.com/mstan/psxrecomp). Se ha probado con la versión en español, «Disney Pato Donald - Cuac Attack».
 
 > **Este repositorio no contiene datos del juego.** Necesitas tu propia copia obtenida legalmente. Nada del disco (ejecutable, recursos, tarjetas de memoria, BIOS) está ni estará incluido aquí.
 
 ## Estado
 
-Experimental (`"status": "exploring"` en `.recomp.json`). En el equipo del autor, con la versión en español («Disney Pato Donald - Cuac Attack») [TODO: confirmar antes de publicar]:
+Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clon limpio de este repositorio, compilado siguiendo los pasos de abajo en Windows 11, con la versión en español:
 
 - Compila y arranca hasta la pantalla de título.
-- El primer nivel se pudo jugar de principio a fin, con algunos tirones. El sonido funciona.
+- El primer nivel se jugó de principio a fin sin problemas: el sonido funciona y no se notaron tirones.
 - Casi todo el resto del juego no se ha probado. Es probable que haya errores.
+- Solo se ha probado la versión en español. Las huellas de `game.toml` corresponden a un único volcado; las demás ediciones no están verificadas.
 
 ## Qué necesitas
 
-- Windows 10/11 (64 bits). [TODO: confirmar]
-- Tu propia copia del juego como volcado `.cue` + `.bin` (versión europea, `SLES-03099`). Las huellas de `game.toml` (MD5, SHA-1, CRC32 y tamaño) sirven para comprobar que tu volcado es el correcto.
-- [Git](https://git-scm.com/).
-- El paquete de compilador `cmake-clang-v1`, versión 1.0.14 o superior, que acompaña a psxrecomp (incluye CMake, Ninja y Clang/LLVM). [TODO: confirmar si el framework lo descarga solo o hay que instalarlo a mano]
-- Python 3. [TODO: confirmar si hace falta aparte del paquete de compilador]
+- Windows 11 de 64 bits (probado). Windows 10 no se ha probado.
+- Tu propia copia del juego como volcado `.cue` + `.bin` (`SLES-03099`). Las huellas de `game.toml` (MD5, SHA-1, CRC32 y tamaño) sirven para comprobar que tu volcado es el correcto.
+- No hace falta ningún BIOS de PlayStation: psxrecomp incluye OpenBIOS, un BIOS de código abierto.
+- [Git for Windows](https://git-scm.com/).
+- [Python 3](https://www.python.org/) (probado con 3.12). Ejecuta la herramienta de línea de comandos de psxrecomp.
+- El paquete de compilador `cmake-clang-v1` (CMake, Ninja y Clang/LLVM). La herramienta de psxrecomp está pensada para descargarlo sola la primera vez. [TODO: confirmar en un equipo que no tenga ya el compilador; la prueba de arriba se hizo en uno que sí lo tenía.]
+- Varios GB de espacio libre en disco (unos 3 GB, estimado: unos 150 MB de código generado más la carpeta de compilación).
 
 ## Compilar y ejecutar
 
-> **Pendiente de verificar:** los pasos de abajo están reconstruidos a partir del flujo de trabajo del autor. Se comprobarán con un clon limpio antes de dar esta sección por definitiva.
+Ejecuta estos comandos en `cmd`. Los pasos 1 y 2 tardan un buen rato y muestran poco mientras trabajan.
 
 ```bat
 git clone --recurse-submodules <url-de-este-repositorio>
 cd QuackAttack
 
-:: 0. (Puede hacer falta) evitar un error de compilación en la biblioteca fmt incluida
+:: 0. Necesario: evitar un error de compilación en la biblioteca fmt incluida
 git -C psxrecomp apply --ignore-whitespace ..\scripts\fix-fmt-consteval.patch
 
 :: 1. Generar el código del juego a partir de TU disco (se queda en tu equipo)
-python psxrecomp\psxrecomp_cli.py generate --disc ruta\a\tu\juego.cue
+python psxrecomp\psxrecomp_cli.py generate --config game.toml --project-root . --disc ruta\a\tu\juego.cue
 
 :: 2. Compilar
-python psxrecomp\psxrecomp_cli.py rebuild --build-dir build-release --no-pgo
+python psxrecomp\psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --no-pgo
 
 :: 3. Ejecutar
-.\build-release\QuackAttack.exe --game game.toml --disc ruta\a\tu\juego.cue
+build-release\QuackAttack.exe --game game.toml --disc ruta\a\tu\juego.cue
 ```
 
-[TODO: confirmar los parámetros exactos de `generate` y `rebuild` en la prueba de clon limpio.]
+Notas:
+
+- No hace falta un paso aparte para construir las herramientas del recompilador: `generate` lo hace.
+- Este repositorio fija las versiones exactas del framework con las que se probó (psxrecomp `v0.3.2-alpha-3062-ga343b085`, recomp-ui `coverage-20261018-441-g7b519c0`).
+- `--no-pgo` omite un paso opcional de optimización.
+
+## Cómo funciona
+
+El ejecutable principal del juego original (`SLES_030.99`) es un cargador pequeño que lee el juego real del disco y lo descomprime al arrancar. psxrecomp traduce el cargador a código nativo de antemano y, mientras juegas, captura y compila el código del juego que se va cargando. Hasta que un trozo de código está compilado, se ejecuta en un modo de compatibilidad más lento, así que una zona nueva puede ir peor la primera vez que llegas a ella.
+
+Mientras juegas puede aparecer junto al juego un archivo llamado `overlay_captures.json`. Contiene copias del código del juego tomadas de tu disco, así que guárdalo en tu equipo y no lo publiques nunca.
 
 ## Problemas conocidos
 
-- Con Clang 22.1.8 la compilación puede fallar en la biblioteca `fmt` incluida (`FMT_CONSTEVAL`). El autor lo resolvió con un parche de una línea, `scripts/fix-fmt-consteval.patch` (paso 0 de arriba). [TODO: confirmar en la prueba de clon limpio si el parche hace falta y si se aplica bien; avisar al autor del framework si es así.]
+- **El error de `fmt` al compilar.** En un clon limpio la compilación falla dentro de la biblioteca `fmt` incluida (`FMT_CONSTEVAL`, «call to consteval function ... is not a constant expression») si antes no aplicas `scripts/fix-fmt-consteval.patch` (paso 0). La compilación del autor usó Clang 22.1.8.
 - Los tiempos de carga y otros comportamientos pueden diferir de la consola original.
+- Solo se ha probado el primer nivel.
 
 ## Qué contiene este repositorio
 
@@ -56,10 +70,11 @@ Solo configuración y herramientas: `game.toml`, `seeds/`, `symbols.toml`, `code
 
 **No** contiene, y nunca debes subir:
 
-- imágenes de disco (`.bin`, `.cue`, `.iso`) ni archivos extraídos de ellas;
+- imágenes de disco (`.bin`, `.cue`, `.iso`) ni archivos extraídos de ellas (`disc/`);
 - `generated/` (código del juego producido a partir de tu disco);
 - `build-release/`, binarios compilados ni paquetes `.zip`;
-- archivos de tarjeta de memoria (`.mcd`) ni de BIOS.
+- `saves/` ni archivos de tarjeta de memoria (`.mcd`), ni archivos de BIOS;
+- `overlay_captures.json`.
 
 ## Aviso legal
 
