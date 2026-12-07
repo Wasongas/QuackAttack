@@ -1,131 +1,78 @@
 # QuackAttack
 
-<!-- retcomm-readme-metrics -->
-[![GitHub downloads (all assets, all releases)](https://img.shields.io/github/downloads/RetroPortingToolKit/QuackAttack/total)](https://github.com/RetroPortingToolKit/QuackAttack/releases)
-[![GitHub downloads (latest release)](https://img.shields.io/github/downloads/RetroPortingToolKit/QuackAttack/latest/total)](https://github.com/RetroPortingToolKit/QuackAttack/releases/latest)
-[![GitHub release](https://img.shields.io/github/v/release/RetroPortingToolKit/QuackAttack)](https://github.com/RetroPortingToolKit/QuackAttack/releases/latest)
-<!-- /retcomm-readme-metrics -->
+> 🇪🇸 [Leer en español](README.es.md)
 
-Static recompilation of **QuackAttack** built on
-[psxrecomp](https://github.com/mstan/psxrecomp) and
-[recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack Attack* (PlayStation, European release, serial `SLES-03099`), built with the [psxrecomp](https://github.com/mstan/psxrecomp) static recompilation framework.
 
-Recompilación estática para Windows de Donald Duck Quack Attack (PS1, versión PAL española)
+> **This repository contains no game data.** You need your own legally obtained copy of the game. Nothing from the disc (executable, assets, memory cards, BIOS) is, or will ever be, included here.
 
-| | |
-|---|---|
-| Players | 1 |
-| Region | EUR |
-| Publisher | - |
-| Year | - |
+## Status
 
-Scaffolded with the New Project Layout. See
-`psxrecomp/docs/GAME_PROJECT_SETUP.md` for the full flow.
+Experimental (`"status": "exploring"` in `.recomp.json`). On the author's machine, with the Spanish release ("Disney Pato Donald - Cuac Attack") [TODO: confirm before publishing]:
 
-<!-- retcomm-readme-launcher -->
-## Retro Launcher
+- It builds and boots to the title screen.
+- The first level was playable from start to finish, with some stuttering. Sound works.
+- Most of the game has not been tested. Expect bugs.
 
-You can run this title **standalone** (download the release zip, point it at
-your disc, play), or manage installs, updates, and disc/BIOS wiring with
-**[Retro Launcher](https://github.com/RetroPortingToolKit/Retro-Launcher)** —
-the Retro Compilation Manager hub for self-compiling recomps.
+## What you need
 
-[Downloads](https://github.com/RetroPortingToolKit/Retro-Launcher/releases) ·
-[Full README & features](https://github.com/RetroPortingToolKit/Retro-Launcher#readme)
+- Windows 10/11 (64-bit). [TODO: confirm]
+- Your own copy of the game as a `.cue` + `.bin` dump (European release, `SLES-03099`). The fingerprints in `game.toml` (MD5, SHA-1, CRC32, size) let you check that your dump is the right one.
+- [Git](https://git-scm.com/).
+- The `cmake-clang-v1` toolchain package, version 1.0.14 or newer, which comes with psxrecomp (it bundles CMake, Ninja and Clang/LLVM). [TODO: confirm whether the framework downloads it automatically or it must be installed by hand]
+- Python 3. [TODO: confirm whether it is needed separately from the toolchain]
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RetroPortingToolKit/Retro-Launcher/main/docs/screenshots/hub-and-game-launcher.png" alt="Retro hub with a background build, next to a title’s recomp-ui launcher" width="720">
-</p>
+## Build and run
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RetroPortingToolKit/Retro-Launcher/main/docs/screenshots/queue-and-background-build.png" alt="Background cmake build with titles queued" width="720">
-</p>
+> **Pending verification:** the steps below are reconstructed from the author's own workflow. They will be checked with a clean clone before this section is considered final.
 
-Retro checks for updates, installs the prebuilt release zips, and automates
-BIOS/ROM/save plumbing so you are not stuck repeating each game’s first run by hand.
-<!-- /retcomm-readme-launcher -->
+```bat
+git clone --recurse-submodules <this-repository-url>
+cd QuackAttack
+
+:: 0. (May be needed) work around a build error in the bundled fmt library
+git -C psxrecomp apply --ignore-whitespace ..\scripts\fix-fmt-consteval.patch
+
+:: 1. Generate the game code from YOUR disc (stays on your machine)
+python psxrecomp\psxrecomp_cli.py generate --disc path\to\your\game.cue
+
+:: 2. Build
+python psxrecomp\psxrecomp_cli.py rebuild --build-dir build-release --no-pgo
+
+:: 3. Run
+.\build-release\QuackAttack.exe --game game.toml --disc path\to\your\game.cue
+```
+
+[TODO: confirm the exact flags of `generate` and `rebuild` in the clean-clone test.]
+
+## Known issues
+
+- With Clang 22.1.8 the build may fail inside the bundled `fmt` library (`FMT_CONSTEVAL`). The author worked around it with a one-line patch, `scripts/fix-fmt-consteval.patch` (step 0 above). [TODO: confirm in the clean-clone test whether the patch is needed and that it applies cleanly; report it upstream if so.]
+- Loading times and other behaviour may differ from the original console.
+
+## What this repository contains
+
+Only configuration and tooling: `game.toml`, `seeds/`, `symbols.toml`, `codegen_setup.c`, build scripts and the like.
+
+It does **not** contain, and you should never commit:
+
+- disc images (`.bin`, `.cue`, `.iso`) or files extracted from them;
+- `generated/` (game code produced from your disc);
+- `build-release/`, compiled binaries or `.zip` packages;
+- memory card files (`.mcd`) or BIOS files.
 
 ## Legal
 
-You must own the original game. Disc images under `disc/` are gitignored and
-must never be committed. Retail BIOS dumps are not redistributed and no C
-derived from one may be committed; releases run on the bundled MIT OpenBIOS.
+This is an unofficial fan project, not affiliated with or endorsed by Disney, Ubisoft or Sony. All trademarks and game content belong to their respective owners. This is not legal advice; you are responsible for using only software you own and for following the laws of your country.
 
-`generated/` (the recompiled game C) **is committed**: releases ship the
-compiled game, built by CI from that tree. Regenerate and commit it whenever
-seeds or the framework pin change.
+## Credits
 
-Default app icon: `assets/psxrecomp.ico` (and `.png` / `.svg`) — Retro-themed controller mark from `psxrecomp/assets/`. Windows builds embed it via `APP_ICON`.
+- [psxrecomp](https://github.com/mstan/psxrecomp) by mstan, the recompilation framework this port is built on (PolyForm Noncommercial License 1.0.0).
+- [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui) by RetroPortingToolKit (MIT License, Copyright (c) 2026 Matthew Stanley).
+- Other components bundled in the toolchain package keep their own licenses.
 
-Optional box art under `launcher_assets/img/` may come from
-[libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails)
-(`Named_Boxarts`); see `BOXART_SOURCE.txt` when present.
+## License
 
-## Quick start (dev)
+Copyright 2026 WasR. The files in this repository are licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, modify and share them for noncommercial purposes only. This license covers only this repository, not the game or its content.
 
-```bash
-git submodule update --init --recursive
-./psxrecomp/tools/ci/build_emitters.sh
-python3 psxrecomp/psxrecomp_cli.py generate \
-  --config game.toml --project-root . --disc disc/<your>.cue
-git add generated && git commit -m "Regenerate game C"
-# Configures, builds, and stages overlay_toolchain/ beside the runtime so
-# streamed overlays can be compiled to native shards (a bare cmake build
-# skips that stage and leaves every overlay gap interpreted).
-python3 psxrecomp/psxrecomp_cli.py rebuild \
-  --config game.toml --project-root . --build-dir build-release --no-pgo
-```
-
-Official optimized Windows/Linux releases use the maintained shared builder
-with the title disc available. Commit the desired `VERSION`, source and
-framework pins, then run:
-
-```bash
-scripts/package_release.sh --channel public
-# Use --channel playtest for a non-public package; --platform selects Windows/Linux.
-```
-
-On Windows PowerShell, use
-`psxrecomp/tools/package_title_release.ps1 --channel public`. The generated
-`packaging/release.toml` and player instructions define the title payload.
-The shared builder owns regeneration, qualified build defaults, fresh private
-PGO boot training on supported native toolchains, staging and verification.
-Boot training is a build step, not gameplay qualification or a performance
-claim. See `psxrecomp/docs/RELEASING_A_TITLE.md`.
-
-The separate *Release builds* CI workflow (tag `vX.Y.Z` or dispatch) builds
-committed `generated/` C without a disc on Linux, Windows and macOS. It uses
-`scripts/package_prebuilt_release.sh` and attaches compiled-game ZIPs. That
-explicit prebuilt path does not train selective PGO and is not the official
-optimized-release command. The common builder does not add macOS support.
-
-Studio's current Export action still uses the old prebuilt argument contract;
-use the shared command above for optimized releases until Studio adopts the
-recipe/channel interface. Its packager detection and `packaging/` warning also
-need that adoption; the generated recipe is maintained configuration, not a
-forked packager.
-
-## Symbols
-
-Progressive map: `symbols.toml` → `python3 tools/sync_symbols.py` →
-`psx_symbols.h` (`PSX_FN_*`). See `psxrecomp/docs/SYMBOLS.md`.
-
-## Framework pins
-
-Submodule gitlinks (`psxrecomp`, optional `recomp-ui`, nested `recomp-net`)
-are authoritative. `framework_pins.txt` is an optional scaffold snapshot;
-release CI logs SHAs with `record_pins.sh` but builds whatever the gitlinks
-resolve to. Bump submodules deliberately — do not float on `main`/`master`
-in release CI.
-
-<!-- retcomm-readme-raid -->
----
-
-<p align="center">
-  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
-</p>
-
-<p align="center">
-  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
-</p>
-<!-- /retcomm-readme-raid -->
+psxrecomp and recomp-ui are separate projects with their own licenses; see their repositories.

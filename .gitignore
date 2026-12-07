@@ -90,3 +90,13 @@ starvation_dump.jsonl
 !/disc_probe.*.json
 !/disc_set.json
 !/.recomp.json
+
+# Codigo generado a partir del juego: cada usuario lo genera con su propio disco
+/generated/
+
+# Copias de seguridad automaticas
+*.bak
+
+# Compilador local y material de empaquetado, no se suben
+/toolchain/
+/packaging/

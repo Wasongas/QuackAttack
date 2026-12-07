@@ -1,0 +1,12 @@
+diff --git a/recompiler/lib/fmt/include/fmt/core.h b/recompiler/lib/fmt/include/fmt/core.h
+index eea2ebcb..4708185d 100644
+--- a/recompiler/lib/fmt/include/fmt/core.h
++++ b/recompiler/lib/fmt/include/fmt/core.h
+@@ -258,6 +258,7 @@
+ #  define FMT_UNICODE !FMT_MSC_VERSION
+ #endif
+ 
++#define FMT_CONSTEVAL
+ #ifndef FMT_CONSTEVAL
+ #  if ((FMT_GCC_VERSION >= 1000 || FMT_CLANG_VERSION >= 1101) &&         \
+        FMT_CPLUSPLUS >= 202002L && !defined(__apple_build_version__)) || \
