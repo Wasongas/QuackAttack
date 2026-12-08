@@ -100,3 +100,11 @@ starvation_dump.jsonl
 # Compilador local y material de empaquetado, no se suben
 /toolchain/
 /packaging/
+
+*_out/
+*.exe
+*.bak
+*.bak*
+
+# Capturas de codigo del juego tomadas de tu disco: nunca publicar
+overlay_captures.json*
