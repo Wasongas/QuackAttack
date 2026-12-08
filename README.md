@@ -8,6 +8,8 @@ Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack
 
 ## Screenshots
 
+<sub>Screenshots are shown for illustration; game content belongs to its owners.</sub>
+
 ![Title screen (Spanish release)](docs/screenshots/Title.png)
 
 ![The launcher with the disc verified](docs/screenshots/Launcher.png)
@@ -64,6 +66,40 @@ The original game's main executable (`SLES_030.99`) is a small loader that reads
 
 While you play, a file called `overlay_captures.json` may appear next to the game. It contains snapshots of the game's code taken from your disc, so keep it on your machine and never publish it.
 
+## Technical notes
+
+What I learned about the game's data files while getting this running. Corrections and additions are welcome.
+
+### Static recompilation, not decompilation
+
+The output is machine-translated native code, not readable source. Names in `symbols.toml` are labels I assigned while exploring, not original names.
+
+### Container format: `COMBIN.DAT` and `STUB.ICD`
+
+Both files are a sequence of *streams*. Each stream is a series of blocks and ends with four zero bytes:
+
+```
+[uncompressed size: u32 LE][compressed size: u32 LE][data]
+```
+
+If the compressed size is smaller than the uncompressed size, the data is compressed with LZO1X; otherwise it is stored as is. (Derived from the loader's decompression routine, `FUN_801eff8c`, with the LZO1X decoder at `FUN_801ebafc`.)
+
+`COMBIN.DAT` contains seven streams, in the order the loader reads them: `tim`, `vb`, `xtp`, `sys`, `pxe head`, `pxe file`, `img`.
+
+### Recovering the game executable
+
+`pxe head` is a 2048-byte PS-X EXE header and `pxe file` is the code that follows it (about 532 KB). Concatenating them gives a standard PS1 executable that can be loaded in Ghidra with `ghidra_psx_ldr`. `STUB.ICD` has two streams (a header and a body) in the same format.
+
+`tools/descomprimir.py` does all of this:
+
+```bat
+python tools/descomprimir.py COMBIN.DAT
+```
+
+It writes each stream to a `COMBIN_out/` folder and builds `COMBIN_juego.exe`. The script contains no game data; its output comes from your own disc and must never be committed.
+
+A possible next step is feeding the recovered executable to the recompiler ahead of time instead of capturing code at runtime.
+
 ## Known issues
 
 - **The `fmt` build error.** In a clean clone the build fails inside the bundled `fmt` library (`FMT_CONSTEVAL`, "call to consteval function ... is not a constant expression") unless you apply `scripts/fix-fmt-consteval.patch` first (step 0). The author's build used Clang 22.1.8.
@@ -80,7 +116,8 @@ It does **not** contain, and you should never commit:
 - `generated/` (game code produced from your disc);
 - `build-release/`, compiled binaries or `.zip` packages;
 - `saves/` and memory card files (`.mcd`), or BIOS files;
-- `overlay_captures.json`.
+- `overlay_captures.json`;
+- the `*_out/` folders and `.exe` files produced by `tools/descomprimir.py` (they come from your disc).
 
 ## Legal
 

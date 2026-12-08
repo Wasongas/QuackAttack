@@ -8,6 +8,8 @@
 
 ## Capturas de pantalla
 
+<sub>Las capturas se muestran a modo ilustrativo; el contenido del juego pertenece a sus propietarios.</sub>
+
 ![Pantalla de título (edición española)](docs/screenshots/Title.png)
 
 ![El lanzador con el disco verificado](docs/screenshots/Launcher.png)
@@ -64,6 +66,40 @@ El ejecutable principal del juego original (`SLES_030.99`) es un cargador peque�
 
 Mientras juegas puede aparecer junto al juego un archivo llamado `overlay_captures.json`. Contiene copias del código del juego tomadas de tu disco, así que guárdalo en tu equipo y no lo publiques nunca.
 
+## Notas técnicas
+
+Lo que aprendí sobre los archivos de datos del juego al ponerlo en marcha. Se agradecen correcciones y aportes.
+
+### Recompilación estática, no descompilación
+
+El resultado es código nativo traducido automáticamente, no código fuente legible. Los nombres de `symbols.toml` son etiquetas que puse yo al explorar, no los originales.
+
+### Formato contenedor: `COMBIN.DAT` y `STUB.ICD`
+
+Ambos archivos son una sucesión de *streams*. Cada stream es una serie de bloques y termina con cuatro bytes a cero:
+
+```
+[tamaño descomprimido: u32 LE][tamaño comprimido: u32 LE][datos]
+```
+
+Si el tamaño comprimido es menor que el descomprimido, los datos están comprimidos con LZO1X; si no, están guardados tal cual. (Sacado de la rutina de descompresión del cargador, `FUN_801eff8c`, con el decodificador LZO1X en `FUN_801ebafc`.)
+
+`COMBIN.DAT` contiene siete streams, en el orden en que los lee el cargador: `tim`, `vb`, `xtp`, `sys`, `pxe head`, `pxe file`, `img`.
+
+### Recuperar el ejecutable del juego
+
+`pxe head` es una cabecera PS-X EXE de 2048 bytes y `pxe file` es el código que la sigue (unos 532 KB). Juntos forman un ejecutable estándar de PS1 que se puede cargar en Ghidra con `ghidra_psx_ldr`. `STUB.ICD` tiene dos streams (cabecera y cuerpo) con el mismo formato.
+
+`tools/descomprimir.py` hace todo esto:
+
+```bat
+python tools/descomprimir.py COMBIN.DAT
+```
+
+Guarda cada stream en una carpeta `COMBIN_out/` y arma `COMBIN_juego.exe`. El script no contiene datos del juego; lo que produce sale de tu propio disco y nunca debe subirse al repositorio.
+
+Un posible siguiente paso es pasar el ejecutable recuperado al recompilador por adelantado, en lugar de capturar el código durante la ejecución.
+
 ## Problemas conocidos
 
 - **El error de `fmt` al compilar.** En un clon limpio la compilación falla dentro de la biblioteca `fmt` incluida (`FMT_CONSTEVAL`, «call to consteval function ... is not a constant expression») si antes no aplicas `scripts/fix-fmt-consteval.patch` (paso 0). La compilación del autor usó Clang 22.1.8.
@@ -80,7 +116,8 @@ Solo configuración y herramientas: `game.toml`, `seeds/`, `symbols.toml`, `code
 - `generated/` (código del juego producido a partir de tu disco);
 - `build-release/`, binarios compilados ni paquetes `.zip`;
 - `saves/` ni archivos de tarjeta de memoria (`.mcd`), ni archivos de BIOS;
-- `overlay_captures.json`.
+- `overlay_captures.json`;
+- las carpetas `*_out/` y los `.exe` que produce `tools/descomprimir.py` (salen de tu disco).
 
 ## Aviso legal
 
