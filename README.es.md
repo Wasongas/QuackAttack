@@ -11,7 +11,7 @@
 Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clon limpio de este repositorio, compilado siguiendo los pasos de abajo en Windows 11, con la versión en español:
 
 - Compila y arranca hasta la pantalla de título.
-- El primer nivel se jugó de principio a fin sin problemas: el sonido funciona y no se notaron tirones.
+- El primer nivel se jugó de principio a fin; el sonido funciona, con algunos tirones leves. Los tiempos de carga pueden ser irregulares.
 - Casi todo el resto del juego no se ha probado. Es probable que haya errores.
 - Solo se ha probado la versión en español. Las huellas de `game.toml` corresponden a un único volcado; las demás ediciones no están verificadas.
 
@@ -22,7 +22,7 @@ Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clo
 - No hace falta ningún BIOS de PlayStation: psxrecomp incluye OpenBIOS, un BIOS de código abierto.
 - [Git for Windows](https://git-scm.com/).
 - [Python 3](https://www.python.org/) (probado con 3.12). Ejecuta la herramienta de línea de comandos de psxrecomp.
-- El paquete de compilador `cmake-clang-v1` (CMake, Ninja y Clang/LLVM). La herramienta de psxrecomp está pensada para descargarlo sola la primera vez. [TODO: confirmar en un equipo que no tenga ya el compilador; la prueba de arriba se hizo en uno que sí lo tenía.]
+- El paquete de compilador `cmake-clang-v1` (CMake, Ninja y Clang/LLVM). La herramienta de psxrecomp está pensada para descargarlo sola la primera vez. (Aún no verificado en un equipo sin el compilador: la prueba de arriba se hizo en uno que ya lo tenía.)
 - Varios GB de espacio libre en disco (unos 3 GB, estimado: unos 150 MB de código generado más la carpeta de compilación).
 
 ## Compilar y ejecutar

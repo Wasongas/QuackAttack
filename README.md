@@ -11,7 +11,7 @@ Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack
 Experimental (`"status": "exploring"` in `.recomp.json`). Latest test: a clean clone of this repository, built by following the steps below on Windows 11, with the Spanish release:
 
 - It builds and boots to the title screen.
-- The first level was played from start to finish with no problems: audio works and there was no noticeable stuttering.
+- The first level was played from start to finish; audio works, with a few minor stutters. Loading times can be uneven.
 - Most of the rest of the game has not been tested. Expect bugs.
 - Only the Spanish release has been tested. The fingerprints in `game.toml` match a single dump; other editions are unverified.
 
@@ -22,7 +22,7 @@ Experimental (`"status": "exploring"` in `.recomp.json`). Latest test: a clean c
 - No PlayStation BIOS is needed: psxrecomp bundles OpenBIOS, an open-source BIOS.
 - [Git for Windows](https://git-scm.com/).
 - [Python 3](https://www.python.org/) (tested with 3.12). It runs the psxrecomp command-line tool.
-- The `cmake-clang-v1` toolchain package (CMake, Ninja and Clang/LLVM). The psxrecomp tool is meant to download it for you on first use. [TODO: confirm on a machine that does not already have the toolchain; the test above was done on one that did.]
+- The `cmake-clang-v1` toolchain package (CMake, Ninja and Clang/LLVM). The psxrecomp tool is meant to download it for you on first use. (Not yet verified on a machine without the toolchain: the test above was done on one that already had it.)
 - Several GB of free disk space (roughly 3 GB, estimated: about 150 MB of generated code plus the build folder).
 
 ## Build and run
