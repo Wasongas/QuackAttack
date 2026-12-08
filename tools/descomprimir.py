@@ -17,6 +17,10 @@
 #     obtained copy of the game. Its output comes from your disc: never commit
 #     or distribute it (*_out/, *.exe, *.bin). Unofficial fan project, not
 #     affiliated with or endorsed by Disney, Ubisoft or Sony.
+# 
+#     The LZO1X decoder is an original implementation written for this
+#     project from the public format description and the game's own loader
+#     routine; no third-party code was copied.
 #
 #     Format (taken from the loader routine FUN_801eff8c):
 #       Each "stream" is a series of blocks and ends with 4 zero bytes.
@@ -35,6 +39,10 @@
 #     copia obtenida legalmente. Lo que produce sale de tu disco: nunca lo
 #     subas ni lo distribuyas (*_out/, *.exe, *.bin). Proyecto de fans no
 #     oficial, sin relacion con Disney, Ubisoft ni Sony.
+#
+#     El decodificador LZO1X es una implementacion propia escrita para este
+#     proyecto a partir de la descripcion publica del formato y de la rutina
+#     del cargador del juego; no se ha copiado codigo de terceros.
 #
 #     Formato (sacado de la funcion FUN_801eff8c del cargador):
 #       Cada "stream" es una serie de bloques y termina con 4 bytes a cero.
