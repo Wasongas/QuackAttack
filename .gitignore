@@ -108,3 +108,6 @@ starvation_dump.jsonl
 
 # Capturas de codigo del juego tomadas de tu disco: nunca publicar
 overlay_captures.json*
+
+# Output of tools/descomprimir.py (contains game data)
+*_out/

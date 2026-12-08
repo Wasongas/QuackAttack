@@ -66,6 +66,8 @@ El ejecutable principal del juego original (`SLES_030.99`) es un cargador peque�
 
 Mientras juegas puede aparecer junto al juego un archivo llamado `overlay_captures.json`. Contiene copias del código del juego tomadas de tu disco, así que guárdalo en tu equipo y no lo publiques nunca.
 
+Para ver lo que se averiguó sobre el juego (estructura del disco, formato de archivos, funcionamiento), consulta [docs/TECHNICAL_NOTES.es.md](docs/TECHNICAL_NOTES.es.md).
+
 ## Notas técnicas
 
 Lo que aprendí sobre los archivos de datos del juego al ponerlo en marcha. Se agradecen correcciones y aportes.

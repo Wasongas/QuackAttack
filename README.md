@@ -66,6 +66,8 @@ The original game's main executable (`SLES_030.99`) is a small loader that reads
 
 While you play, a file called `overlay_captures.json` may appear next to the game. It contains snapshots of the game's code taken from your disc, so keep it on your machine and never publish it.
 
+For the findings behind this port (disc layout, file format, game structure), see [docs/TECHNICAL_NOTES.md](docs/TECHNICAL_NOTES.md).
+
 ## Technical notes
 
 What I learned about the game's data files while getting this running. Corrections and additions are welcome.
