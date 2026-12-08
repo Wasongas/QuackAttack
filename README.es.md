@@ -105,6 +105,7 @@ Un posible siguiente paso es pasar el ejecutable recuperado al recompilador por 
 - **El error de `fmt` al compilar.** En un clon limpio la compilación falla dentro de la biblioteca `fmt` incluida (`FMT_CONSTEVAL`, «call to consteval function ... is not a constant expression») si antes no aplicas `scripts/fix-fmt-consteval.patch` (paso 0). La compilación del autor usó Clang 22.1.8.
 - Los tiempos de carga y otros comportamientos pueden diferir de la consola original.
 - Solo se ha probado el primer nivel.
+- El error de `fmt` se ha reportado al proyecto original: [psxrecomp#1110](https://github.com/RetroPortingToolKit/psxrecomp/issues/1110).
 
 ## Qué contiene este repositorio
 

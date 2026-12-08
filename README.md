@@ -105,6 +105,7 @@ A possible next step is feeding the recovered executable to the recompiler ahead
 - **The `fmt` build error.** In a clean clone the build fails inside the bundled `fmt` library (`FMT_CONSTEVAL`, "call to consteval function ... is not a constant expression") unless you apply `scripts/fix-fmt-consteval.patch` first (step 0). The author's build used Clang 22.1.8.
 - Loading times and other behaviour may differ from the original console.
 - Only the first level has been tested.
+- The `fmt` build error has been reported upstream: [psxrecomp#1110](https://github.com/RetroPortingToolKit/psxrecomp/issues/1110).
 
 ## What this repository contains
 
