@@ -30,7 +30,7 @@ Experimental (`"status": "exploring"` in `.recomp.json`). Latest test: a clean c
 Run these commands in `cmd`. Steps 1 and 2 take a while and print little while they work.
 
 ```bat
-git clone --recurse-submodules <this-repository-url>
+git clone --recurse-submodules https://github.com/Wasongas/QuackAttack
 cd QuackAttack
 
 :: 0. Required: work around a build error in the bundled fmt library

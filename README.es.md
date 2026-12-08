@@ -30,7 +30,7 @@ Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clo
 Ejecuta estos comandos en `cmd`. Los pasos 1 y 2 tardan un buen rato y muestran poco mientras trabajan.
 
 ```bat
-git clone --recurse-submodules <url-de-este-repositorio>
+git clone --recurse-submodules https://github.com/Wasongas/QuackAttack
 cd QuackAttack
 
 :: 0. Necesario: evitar un error de compilación en la biblioteca fmt incluida
