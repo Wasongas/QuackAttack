@@ -6,6 +6,12 @@ Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack
 
 > **This repository contains no game data.** You need your own legally obtained copy of the game. Nothing from the disc (executable, assets, memory cards, BIOS) is, or will ever be, included here.
 
+## Screenshots
+
+![Title screen (Spanish release)](docs/screenshots/Title.png)
+
+![The launcher with the disc verified](docs/screenshots/Launcher.png)
+
 ## Status
 
 Experimental (`"status": "exploring"` in `.recomp.json`). Latest test: a clean clone of this repository, built by following the steps below on Windows 11, with the Spanish release:

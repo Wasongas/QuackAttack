@@ -6,6 +6,12 @@
 
 > **Este repositorio no contiene datos del juego.** Necesitas tu propia copia obtenida legalmente. Nada del disco (ejecutable, recursos, tarjetas de memoria, BIOS) está ni estará incluido aquí.
 
+## Capturas de pantalla
+
+![Pantalla de título (edición española)](docs/screenshots/Title.png)
+
+![El lanzador con el disco verificado](docs/screenshots/Launcher.png)
+
 ## Estado
 
 Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clon limpio de este repositorio, compilado siguiendo los pasos de abajo en Windows 11, con la versión en español:
