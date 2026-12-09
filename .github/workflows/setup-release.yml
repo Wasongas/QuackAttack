@@ -1,0 +1,142 @@
+name: Setup kit (Windows)
+
+# Manual only: Actions tab -> "Setup kit (Windows)" -> Run workflow.
+# Builds the setup kit (no game data, no generated game C) and leaves the zip
+# as a downloadable test artifact. It does NOT publish a release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: windows-x64
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep line endings as committed
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Read version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="$(tr -d '[:space:]' < VERSION)"
+          echo "RELEASE_VERSION=${VER#v}" >> "$GITHUB_ENV"
+
+      - name: Apply the fmt build fix
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C psxrecomp apply --ignore-whitespace ../scripts/fix-fmt-consteval.patch
+
+      - name: Record framework revisions
+        shell: bash
+        run: bash psxrecomp/tools/ci/record_pins.sh
+
+      - name: Check boot-EXE name consistency
+        shell: bash
+        run: bash psxrecomp/tools/ci/check_boot_exe.sh .
+
+      - name: Make sure no generated game code is present
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf generated disc
+          test ! -e generated
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-vulkan-headers
+            mingw-w64-x86_64-shaderc
+            curl
+            zip
+            unzip
+
+      - name: Fetch portable toolchain (for the emitters)
+        uses: ./psxrecomp/.github/actions/fetch-toolchain
+        with:
+          artifact: windows-x64
+
+      - name: Build recompiler tools (emitters)
+        uses: ./psxrecomp/.github/actions/build-emitters
+
+      - name: Configure and build the setup host (no game code)
+        run: |
+          set -euo pipefail
+          unset PSXRECOMP_TOOLCHAIN_DIR TOOLCHAIN_DIR BPE_TOOLCHAIN_DIR RETCOMM_TOOLCHAIN_DIR || true
+          unset CMAKE_PREFIX_PATH SDL3_DIR ZLIB_ROOT || true
+          cmake -S . -B build-ci -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON \
+            -DPSXRECOMP_FORCE_SETUP_HOST=ON \
+            -DPSXRECOMP_ALLOW_NO_BIOS=ON \
+            -DPSX_SETUP_WIZARD=ON \
+            -DPSX_GAME_VERSION="${RELEASE_VERSION}" 2>&1 | tee build-ci-configure.log
+          cmake --build build-ci --target psx-runtime -j"$(nproc)"
+
+      - name: Package the setup kit
+        run: |
+          set -euo pipefail
+          export PSXRECOMP_RUNTIME_BIN_DIR=/mingw64/bin
+          export RELEASE_VERSION
+          bash scripts/package_setup_release.sh build-ci windows-x64 build-recompiler
+          ls -la dist/
+
+      - name: Check the zip contains no game data
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(ls dist/quackattack-*-windows-x64.zip)"
+          unzip -Z1 "${ZIP}" > zip-listing.txt
+          echo "Files in zip: $(wc -l < zip-listing.txt)"
+          BAD='SLES_030|COMBIN|STUB\.ICD|overlay_captures|(^|/)generated(/|$)|(^|/)disc(/|$)|(^|/)saves(/|$)|\.cue$|\.iso$|SCPH'
+          if grep -Eiq "${BAD}" zip-listing.txt; then
+            echo "::error::the zip has names that look like game data:"
+            grep -Ei "${BAD}" zip-listing.txt
+            exit 1
+          fi
+          if grep -Eq '^mods/bundled/.*(cd-speed|fast-loading)' zip-listing.txt; then
+            echo "::error::the excluded speed mods are inside mods/bundled"
+            exit 1
+          fi
+
+      - name: Upload the kit (test download, not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: quackattack-setup-kit-windows-x64
+          path: |
+            dist/quackattack-*-windows-x64.zip
+            zip-listing.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics
+          path: build-ci-configure.log
+          if-no-files-found: ignore
+          retention-days: 7
