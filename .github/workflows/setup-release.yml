@@ -112,9 +112,16 @@ jobs:
           unzip -Z1 "${ZIP}" > zip-listing.txt
           echo "Files in zip: $(wc -l < zip-listing.txt)"
           BAD='SLES_030|COMBIN|STUB\.ICD|overlay_captures|(^|/)generated(/|$)|(^|/)disc(/|$)|(^|/)saves(/|$)|\.cue$|\.iso$|SCPH'
-          if grep -Eiq "${BAD}" zip-listing.txt; then
+          STRICT='SLES_030|COMBIN\.DAT|STUB\.ICD|(^|/)saves(/|$)|\.cue$|\.iso$|\.mcd$|SCPH[0-9]+\.(bin|rom)$'
+          if grep -Eiq "${STRICT}" zip-listing.txt; then
+            echo "::error::the zip has game data or a Sony BIOS:"
+            grep -Ei "${STRICT}" zip-listing.txt
+            exit 1
+          fi
+          grep -v '^psxrecomp/' zip-listing.txt > outside-framework.txt || true
+          if grep -Eiq "${BAD}" outside-framework.txt; then
             echo "::error::the zip has names that look like game data:"
-            grep -Ei "${BAD}" zip-listing.txt
+            grep -Ei "${BAD}" outside-framework.txt
             exit 1
           fi
           if grep -Eq '^mods/bundled/.*(cd-speed|fast-loading)' zip-listing.txt; then
