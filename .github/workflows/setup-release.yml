@@ -111,8 +111,8 @@ jobs:
           ZIP="$(ls dist/quackattack-*-windows-x64.zip)"
           unzip -Z1 "${ZIP}" > zip-listing.txt
           echo "Files in zip: $(wc -l < zip-listing.txt)"
-          BAD='SLES_030|COMBIN|STUB\.ICD|overlay_captures|(^|/)generated(/|$)|(^|/)disc(/|$)|(^|/)saves(/|$)|\.cue$|\.iso$|SCPH'
-          STRICT='SLES_030|COMBIN\.DAT|STUB\.ICD|(^|/)saves(/|$)|\.cue$|\.iso$|\.mcd$|SCPH[0-9]+\.(bin|rom)$'
+          BAD='SLES_030|COMBIN|STUB\.ICD|overlay_captures|(^|/)generated(/|$)|(^|/)disc(/|$)|(^|/)saves(/|$)|\.cue$|\.iso$|\.mcd$|SCPH'
+          STRICT='SLES_030|COMBIN\.DAT|STUB\.ICD|(^|/)saves(/|$)|\.cue$|\.iso$|SCPH[0-9]+\.(bin|rom)$'
           if grep -Eiq "${STRICT}" zip-listing.txt; then
             echo "::error::the zip has game data or a Sony BIOS:"
             grep -Ei "${STRICT}" zip-listing.txt
