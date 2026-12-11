@@ -6,6 +6,14 @@ Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack
 
 > **This repository contains no game data.** You need your own legally obtained copy of the game. Nothing from the disc (executable, assets, memory cards, BIOS) is, or will ever be, included here.
 
+## Setup kit (pre-release)
+
+If you just want to try the port, there is a Windows setup kit in [Releases](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit). It contains **no game data and no Sony BIOS**: you open it, point it to your own `.cue` + `.bin`, and it generates and builds the game on your PC. The first run needs internet and took about 7 minutes on our test PC. On a test PC without Python or CMake installed, it ran without installing them.
+
+It is a pre-release: tested on only two PCs, the executable is unsigned, and with default settings the game ran at about half speed. See the release notes for details and an experimental workaround.
+
+To build from source instead, follow the steps below.
+
 ## Screenshots
 
 <sub>Screenshots are shown for illustration; game content belongs to its owners.</sub>
@@ -30,7 +38,7 @@ Experimental (`"status": "exploring"` in `.recomp.json`). Latest test: a clean c
 - No PlayStation BIOS is needed: psxrecomp bundles OpenBIOS, an open-source BIOS.
 - [Git for Windows](https://git-scm.com/).
 - [Python 3](https://www.python.org/) (tested with 3.12). It runs the psxrecomp command-line tool.
-- The `cmake-clang-v1` toolchain package (CMake, Ninja and Clang/LLVM). The psxrecomp tool is meant to download it for you on first use. (Not yet verified on a machine without the toolchain: the test above was done on one that already had it.)
+- The `cmake-clang-v1` toolchain package (CMake, Ninja and Clang/LLVM). The psxrecomp tool is meant to download it for you on first use. (The setup kit downloaded it automatically on a test PC that did not have it; this command-line route has not been verified on such a machine.)
 - Several GB of free disk space (roughly 3 GB, estimated: about 150 MB of generated code plus the build folder).
 
 ## Build and run
@@ -62,7 +70,7 @@ Notes:
 
 ## How it works
 
-The original game's main executable (`SLES_030.99`) is a small loader that reads the real game from the disc and decompresses it when the game starts. psxrecomp translates the loader to native code ahead of time and, while you play, captures and compiles the game code that gets loaded. Until a piece of code has been compiled it runs in a slower compatibility mode, so a new area can run worse the first time you reach it.
+The original game's main executable (`SLES_030.99`) is a small loader that reads the real game from the disc and decompresses it when the game starts. psxrecomp translates the loader to native code ahead of time and, while you play, captures and compiles the game code that gets loaded. Until a piece of code has been compiled it runs in a slower compatibility mode, so a new area can run worse the first time you reach it. In our tests with the setup kit, this background compilation seemed to slow the game down on two PCs; turning it off raised the frame rate on both, with caveats described in the release notes.
 
 While you play, a file called `overlay_captures.json` may appear next to the game. It contains snapshots of the game's code taken from your disc, so keep it on your machine and never publish it.
 
@@ -121,6 +129,8 @@ It does **not** contain, and you should never commit:
 - `saves/` and memory card files (`.mcd`), or BIOS files;
 - `overlay_captures.json`;
 - the `*_out/` folders and `.exe` files produced by `tools/descomprimir.py` (they come from your disc).
+
+The Windows setup kit is distributed as an asset of a [release](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit), not committed to this repository. It contains no game data. It includes a box-art image from another game (Sonic 1) that ships with the framework UI assets; it will be removed in a future release.
 
 ## Legal
 

@@ -6,6 +6,14 @@
 
 > **Este repositorio no contiene datos del juego.** Necesitas tu propia copia obtenida legalmente. Nada del disco (ejecutable, recursos, tarjetas de memoria, BIOS) está ni estará incluido aquí.
 
+## Kit de instalación (pre-release)
+
+Si solo quieres probar el port, hay un kit de instalación para Windows en [Releases](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit). **No contiene datos del juego ni BIOS de Sony**: lo abres, le indicas tu propio `.cue` + `.bin` y genera y compila el juego en tu PC. La primera vez necesita internet y tardó unos 7 minutos en nuestro PC de prueba. En un PC de prueba sin Python ni CMake instalados funcionó sin instalarlos.
+
+Es un pre-release: probado solo en dos PCs, el ejecutable no está firmado y con la configuración por defecto el juego iba a la mitad de velocidad. Consulta las notas del release para más detalles y una solución experimental.
+
+Para compilar desde el código fuente, sigue los pasos de abajo.
+
 ## Capturas de pantalla
 
 <sub>Las capturas se muestran a modo ilustrativo; el contenido del juego pertenece a sus propietarios.</sub>
@@ -30,7 +38,7 @@ Experimental (`"status": "exploring"` en `.recomp.json`). Última prueba: un clo
 - No hace falta ningún BIOS de PlayStation: psxrecomp incluye OpenBIOS, un BIOS de código abierto.
 - [Git for Windows](https://git-scm.com/).
 - [Python 3](https://www.python.org/) (probado con 3.12). Ejecuta la herramienta de línea de comandos de psxrecomp.
-- El paquete de compilador `cmake-clang-v1` (CMake, Ninja y Clang/LLVM). La herramienta de psxrecomp está pensada para descargarlo sola la primera vez. (Aún no verificado en un equipo sin el compilador: la prueba de arriba se hizo en uno que ya lo tenía.)
+- El paquete de compilador `cmake-clang-v1` (CMake, Ninja y Clang/LLVM). La herramienta de psxrecomp está pensada para descargarlo sola la primera vez. (El kit de instalación lo descargó automáticamente en un PC de prueba que no lo tenía; esta vía por línea de comandos no se ha verificado en una máquina así.)
 - Varios GB de espacio libre en disco (unos 3 GB, estimado: unos 150 MB de código generado más la carpeta de compilación).
 
 ## Compilar y ejecutar
@@ -62,7 +70,7 @@ Notas:
 
 ## Cómo funciona
 
-El ejecutable principal del juego original (`SLES_030.99`) es un cargador pequeño que lee el juego real del disco y lo descomprime al arrancar. psxrecomp traduce el cargador a código nativo de antemano y, mientras juegas, captura y compila el código del juego que se va cargando. Hasta que un trozo de código está compilado, se ejecuta en un modo de compatibilidad más lento, así que una zona nueva puede ir peor la primera vez que llegas a ella.
+El ejecutable principal del juego original (`SLES_030.99`) es un cargador pequeño que lee el juego real del disco y lo descomprime al arrancar. psxrecomp traduce el cargador a código nativo de antemano y, mientras juegas, captura y compila el código del juego que se va cargando. Hasta que un trozo de código está compilado, se ejecuta en un modo de compatibilidad más lento, así que una zona nueva puede ir peor la primera vez que llegas a ella. En nuestras pruebas con el kit de instalación, esta compilación en segundo plano pareció ralentizar el juego en dos PCs; desactivarla subió los fps en ambos, con matices que se explican en las notas del release.
 
 Mientras juegas puede aparecer junto al juego un archivo llamado `overlay_captures.json`. Contiene copias del código del juego tomadas de tu disco, así que guárdalo en tu equipo y no lo publiques nunca.
 
@@ -121,6 +129,8 @@ Solo configuración y herramientas: `game.toml`, `seeds/`, `symbols.toml`, `code
 - `saves/` ni archivos de tarjeta de memoria (`.mcd`), ni archivos de BIOS;
 - `overlay_captures.json`;
 - las carpetas `*_out/` y los `.exe` que produce `tools/descomprimir.py` (salen de tu disco).
+
+El kit de instalación para Windows se distribuye como archivo adjunto de un [release](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit), no se sube a este repositorio. No contiene datos del juego. Incluye una imagen de portada de otro juego (Sonic 1) que viene con los recursos de la interfaz del framework; se eliminará en una versión futura.
 
 ## Aviso legal
 
