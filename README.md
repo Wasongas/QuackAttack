@@ -10,7 +10,7 @@ Unofficial, experimental **native Windows port** of *Disney's Donald Duck: Quack
 
 If you just want to try the port, there is a Windows setup kit in [Releases](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit). It contains **no game data and no Sony BIOS**: you open it, point it to your own `.cue` + `.bin`, and it generates and builds the game on your PC. The first run needs internet and took about 7 minutes on our test PC. On a test PC without Python or CMake installed, it ran without installing them.
 
-It is a pre-release: tested on only two PCs, the executable is unsigned, and with default settings the game ran at about half speed. See the release notes for details and an experimental workaround.
+It is a pre-release: tested on only two PCs and the executable is unsigned. Performance depends on the PC: in our controlled tests (standing still at the start of level 1) it ran at about 45-53 fps on a Ryzen 5 5600G desktop and about 31-36 fps on an i5-9300H laptop (the original runs at 50). See the release notes for details.
 
 To build from source instead, follow the steps below.
 
@@ -70,7 +70,7 @@ Notes:
 
 ## How it works
 
-The original game's main executable (`SLES_030.99`) is a small loader that reads the real game from the disc and decompresses it when the game starts. psxrecomp translates the loader to native code ahead of time and, while you play, captures and compiles the game code that gets loaded. Until a piece of code has been compiled it runs in a slower compatibility mode, so a new area can run worse the first time you reach it. In our tests with the setup kit, this background compilation seemed to slow the game down on two PCs; turning it off raised the frame rate on both, with caveats described in the release notes.
+The original game's main executable (`SLES_030.99`) is a small loader that reads the real game from the disc and decompresses it when the game starts. psxrecomp translates the loader to native code ahead of time and, while you play, captures and compiles the game code that gets loaded. Until a piece of code has been compiled it runs in a slower compatibility mode, so a new area can run worse the first time you reach it. In our tests with the setup kit, turning this background compilation off made no noticeable difference in frame rate; see the release notes.
 
 While you play, a file called `overlay_captures.json` may appear next to the game. It contains snapshots of the game's code taken from your disc, so keep it on your machine and never publish it.
 

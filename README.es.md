@@ -10,7 +10,7 @@
 
 Si solo quieres probar el port, hay un kit de instalación para Windows en [Releases](https://github.com/Wasongas/QuackAttack/releases/tag/v0.1.0-kit). **No contiene datos del juego ni BIOS de Sony**: lo abres, le indicas tu propio `.cue` + `.bin` y genera y compila el juego en tu PC. La primera vez necesita internet y tardó unos 7 minutos en nuestro PC de prueba. En un PC de prueba sin Python ni CMake instalados funcionó sin instalarlos.
 
-Es un pre-release: probado solo en dos PCs, el ejecutable no está firmado y con la configuración por defecto el juego iba a la mitad de velocidad. Consulta las notas del release para más detalles y una solución experimental.
+Es un pre-release: probado solo en dos PCs y con el ejecutable sin firmar. El rendimiento depende del PC: en nuestras pruebas controladas (quieto al inicio del nivel 1) fue de unos 45-53 fps en un sobremesa con Ryzen 5 5600G y de unos 31-36 fps en un portátil con i5-9300H (el original va a 50). Consulta las notas del release para más detalles.
 
 Para compilar desde el código fuente, sigue los pasos de abajo.
 
@@ -70,7 +70,7 @@ Notas:
 
 ## Cómo funciona
 
-El ejecutable principal del juego original (`SLES_030.99`) es un cargador pequeño que lee el juego real del disco y lo descomprime al arrancar. psxrecomp traduce el cargador a código nativo de antemano y, mientras juegas, captura y compila el código del juego que se va cargando. Hasta que un trozo de código está compilado, se ejecuta en un modo de compatibilidad más lento, así que una zona nueva puede ir peor la primera vez que llegas a ella. En nuestras pruebas con el kit de instalación, esta compilación en segundo plano pareció ralentizar el juego en dos PCs; desactivarla subió los fps en ambos, con matices que se explican en las notas del release.
+El ejecutable principal del juego original (`SLES_030.99`) es un cargador pequeño que lee el juego real del disco y lo descomprime al arrancar. psxrecomp traduce el cargador a código nativo de antemano y, mientras juegas, captura y compila el código del juego que se va cargando. Hasta que un trozo de código está compilado, se ejecuta en un modo de compatibilidad más lento, así que una zona nueva puede ir peor la primera vez que llegas a ella. En nuestras pruebas con el kit de instalación, apagar esta compilación en segundo plano no supuso una diferencia apreciable en los fps; consulta las notas del release.
 
 Mientras juegas puede aparecer junto al juego un archivo llamado `overlay_captures.json`. Contiene copias del código del juego tomadas de tu disco, así que guárdalo en tu equipo y no lo publiques nunca.
 
