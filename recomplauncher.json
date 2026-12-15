@@ -1,0 +1,40 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "QuackAttack",
+  "repo": "Wasongas/QuackAttack",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your own Spanish PAL PlayStation copy (SLES-03099)",
+      "help": "Select the .cue file with its .bin track files beside it, or a .chd or .iso image. This build is for the Spanish PAL release.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": ["cue", "chd", "iso"]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["QuackAttack.exe"],
+    "args": [
+      "--game",
+      "{install}/game.toml",
+      "--disc",
+      "{input:game}",
+      "--memcard-dir",
+      "{data}/saves",
+      "--no-launcher"
+    ],
+    "env": {
+      "PSX_OVERLAY_CAPTURES": "{data}/cache/overlay_captures.json"
+    }
+  },
+  "saves": [
+    "{data}/saves",
+    "{install}/settings.toml",
+    "{install}/keybinds.ini"
+  ]
+}
