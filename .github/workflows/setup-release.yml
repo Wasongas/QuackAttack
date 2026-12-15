@@ -4,6 +4,9 @@ name: Setup kit (Windows)
 # Builds the setup kit (no game data, no generated game C) and leaves the zip
 # as a downloadable test artifact. It does NOT publish a release.
 on:
+  push:
+    branches:
+      - integration/recomplauncher
   workflow_dispatch:
 
 permissions:
