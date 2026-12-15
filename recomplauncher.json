@@ -12,16 +12,24 @@
       "formats": [
         {
           "type": "file",
-          "extensions": ["cue", "chd", "iso"]
+          "extensions": [
+            "cue",
+            "chd",
+            "iso"
+          ]
         }
       ],
       "check": {
-        "ids": ["SLES-03099"]
+        "ids": [
+          "SLES-03099"
+        ]
       }
     }
   ],
   "start": {
-    "program": ["QuackAttack.exe"],
+    "program": [
+      "QuackAttack.exe"
+    ],
     "args": [
       "--game",
       "{install}/game.toml",
@@ -32,7 +40,8 @@
       "--no-launcher"
     ],
     "env": {
-      "PSX_OVERLAY_CAPTURES": "{data}/cache/overlay_captures.json"
+      "PSX_OVERLAY_CAPTURES": "{data}/cache/overlay_captures.json",
+      "PSX_OVERLAY_CACHE_DIR": "{data}/cache"
     }
   },
   "saves": [
