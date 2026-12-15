@@ -108,7 +108,7 @@ jobs:
           ls -la dist/
 
       - name: Check the zip contains no game data
-        shell: bash
+        shell: msys2 {0}
         run: |
           set -euo pipefail
           ZIP="$(ls dist/quackattack-*-windows-x64.zip)"
