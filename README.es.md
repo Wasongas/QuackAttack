@@ -65,7 +65,7 @@ build-release\QuackAttack.exe --game game.toml --disc ruta\a\tu\juego.cue
 Notas:
 
 - No hace falta un paso aparte para construir las herramientas del recompilador: `generate` lo hace.
-- Este repositorio fija las versiones exactas del framework con las que se probó (psxrecomp `v0.3.2-alpha-3062-ga343b085`, recomp-ui `coverage-20261018-441-g7b519c0`).
+- Este repositorio fija las versiones exactas del framework con las que se probó (psxrecomp `v0.3.2-alpha-3717-g229ab6d9`, recomp-ui `coverage-20261018-560-g809838c`).
 - `--no-pgo` omite un paso opcional de optimización.
 
 ## Cómo funciona
@@ -115,7 +115,7 @@ Un posible siguiente paso es pasar el ejecutable recuperado al recompilador por 
 - **El error de `fmt` al compilar.** En un clon limpio la compilación falla dentro de la biblioteca `fmt` incluida (`FMT_CONSTEVAL`, «call to consteval function ... is not a constant expression») si antes no aplicas `scripts/fix-fmt-consteval.patch` (paso 0). La compilación del autor usó Clang 22.1.8.
 - Los tiempos de carga y otros comportamientos pueden diferir de la consola original.
 - Solo se ha probado el primer nivel.
-- El error de `fmt` se ha reportado al proyecto original: [psxrecomp#1110](https://github.com/RetroPortingToolKit/psxrecomp/issues/1110).
+- El error de `fmt` se ha reportado al proyecto original: [psxrecomp#1110](https://github.com/RetroPortingToolKit/recomp-ui/issues/1110).
 
 ## Qué contiene este repositorio
 

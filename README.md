@@ -65,7 +65,7 @@ build-release\QuackAttack.exe --game game.toml --disc path\to\your\game.cue
 Notes:
 
 - No separate step to build the recompiler tools is needed: `generate` does it.
-- This repository pins the exact framework versions it was tested with (psxrecomp `v0.3.2-alpha-3062-ga343b085`, recomp-ui `coverage-20261018-441-g7b519c0`).
+- This repository pins the exact framework versions it was tested with (psxrecomp `v0.3.2-alpha-3717-g229ab6d9`, recomp-ui `coverage-20261018-560-g809838c`).
 - `--no-pgo` skips an optional optimisation step.
 
 ## How it works
